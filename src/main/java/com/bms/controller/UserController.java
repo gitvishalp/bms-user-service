@@ -50,7 +50,7 @@ public class UserController implements UserControllerDoc {
 		return userService.verifyPhoneNumber(request);
 	}
 	@PostMapping("/signup")
-	public Response<UserResponse> signup(@Valid @RequestBody SignupRequest request){
+	public Response<UserResponse> signup(@Valid @RequestBody SignupRequest request)throws UnsupportedEncodingException, MessagingException{
 		return userService.signup(request);
 	}
 	@PostMapping("/login")

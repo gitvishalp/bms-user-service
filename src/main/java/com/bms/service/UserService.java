@@ -21,7 +21,7 @@ public interface UserService extends Serializable {
 	
 	 Response<String> sendOtp(OtpRequest request);
 	 Response<String> verifyPhoneNumber(NumberVerificationRequest request);
-	 Response<UserResponse> signup(SignupRequest request);
+	 Response<UserResponse> signup(SignupRequest request) throws UnsupportedEncodingException, MessagingException;
 	 Response<LoginResponse> login(LoginRequest request, String ipAddress);
 	 Response<LoginResponse> loginWithCode(LoginWIthCode request, String ipAddress);
 	 Response<UserResponse> getUserDetails(String userId);

@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
 	private final EmailCodeRepository emailCodeRepository;
 	private final AddressRepository addressRepository;
 	private final GenerateOtp generateOtp;
-	private final CodeMailSender forgetMailSender;
+	private final CodeMailSender mailSender;
     private final PasswordEncoder passwordEncoder;
     private final JWTTokenUtil jwtTokenUtil;
 
@@ -144,7 +144,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public Response<UserResponse> signup(SignupRequest request) {
+	public Response<UserResponse> signup(SignupRequest request) throws UnsupportedEncodingException, MessagingException {
         Optional<User> user = userRepository.findByPhoneNumber(request.getPhoneNumber());
         Optional<User> emailUser = userRepository.findByEmail(request.getEmail());
         if(user.isEmpty()) {
@@ -168,6 +168,7 @@ public class UserServiceImpl implements UserService {
         Date date = Date.from(newUser.getDob().atStartOfDay().atZone(ZoneId.systemDefault()).toInstant());
         UserResponse response= new UserResponse(newUser.getId(),newUser.getFirstName(),newUser.getLastName(),newUser.getDob(),newUser.getPhoneNumber(),
         				newUser.getEmail(),newUser.getCountry(),newUser.isPhoneNumberVerified(),newUser.isActive(),null,newUser.getCreatedAt());
+      //  mailSender.userCreation(newUser.getFirstName()+" "+newUser.getLastName(), newUser.getEmail());
         return new Response<>(response);
 	}
 
@@ -269,7 +270,7 @@ public class UserServiceImpl implements UserService {
 		code.setEmail(email);
 		code.setGeneratedTime(new Date());
 		String userName = user.get().getFirstName()+" "+user.get().getLastName();
-		String isMailSend = forgetMailSender.sendResetPasswordLink(userName, email, oneTimeCode);
+		String isMailSend = mailSender.sendResetPasswordLink(userName, email, oneTimeCode);
 		emailCodeRepository.save(code);
 		return new Response<>(isMailSend);
 	}
